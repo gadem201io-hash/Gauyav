@@ -471,104 +471,194 @@ class GauyavIDE {
     }
 
     async queryGemini(prompt, apiKey) {
-        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=' + apiKey, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: this.aiTemperature }
-            })
-        });
-        const data = await response.json();
-        return data.candidates[0].content.parts[0].text;
+        try {
+            const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=' + apiKey, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { temperature: this.aiTemperature }
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Gemini API error: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            // Check for errors in response
+            if (data.error) {
+                throw new Error(data.error.message || 'Gemini API error');
+            }
+            
+            // Safely access nested properties
+            if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+                return data.candidates[0].content.parts[0].text;
+            } else {
+                throw new Error('Invalid response format from Gemini');
+            }
+        } catch (error) {
+            throw new Error(`Gemini: ${error.message}`);
+        }
     }
 
     async queryClaude(prompt, apiKey) {
-        const response = await fetch('https://api.anthropic.com/v1/messages', {
-            method: 'POST',
-            headers: {
-                'x-api-key': apiKey,
-                'anthropic-version': '2023-06-01',
-                'content-type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: 'claude-3-sonnet-20240229',
-                max_tokens: 1024,
-                messages: [{ role: 'user', content: prompt }],
-                temperature: this.aiTemperature
-            })
-        });
-        const data = await response.json();
-        return data.content[0].text;
+        try {
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'x-api-key': apiKey,
+                    'anthropic-version': '2023-06-01',
+                    'content-type': 'application/json'
+                },
+                body: JSON.stringify({
+                    model: 'claude-3-sonnet-20240229',
+                    max_tokens: 1024,
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: this.aiTemperature
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Claude API error: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data?.content?.[0]?.text) {
+                return data.content[0].text;
+            } else {
+                throw new Error('Invalid response format from Claude');
+            }
+        } catch (error) {
+            throw new Error(`Claude: ${error.message}`);
+        }
     }
 
     async queryOpenAI(prompt, apiKey) {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: 'gpt-3.5-turbo',
-                messages: [{ role: 'user', content: prompt }],
-                temperature: this.aiTemperature,
-                max_tokens: 1024
-            })
-        });
-        const data = await response.json();
-        return data.choices[0].message.content;
+        try {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiKey}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    model: 'gpt-3.5-turbo',
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: this.aiTemperature,
+                    max_tokens: 1024
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`OpenAI API error: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data?.choices?.[0]?.message?.content) {
+                return data.choices[0].message.content;
+            } else {
+                throw new Error('Invalid response format from OpenAI');
+            }
+        } catch (error) {
+            throw new Error(`OpenAI: ${error.message}`);
+        }
     }
 
     async queryDeepSeek(prompt, apiKey) {
-        const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: 'deepseek-chat',
-                messages: [{ role: 'user', content: prompt }],
-                temperature: this.aiTemperature
-            })
-        });
-        const data = await response.json();
-        return data.choices[0].message.content;
+        try {
+            const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiKey}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    model: 'deepseek-chat',
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: this.aiTemperature
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`DeepSeek API error: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data?.choices?.[0]?.message?.content) {
+                return data.choices[0].message.content;
+            } else {
+                throw new Error('Invalid response format from DeepSeek');
+            }
+        } catch (error) {
+            throw new Error(`DeepSeek: ${error.message}`);
+        }
     }
 
     async queryGrok(prompt, apiKey) {
-        const response = await fetch('https://api.x.ai/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: 'grok-beta',
-                messages: [{ role: 'user', content: prompt }],
-                temperature: this.aiTemperature
-            })
-        });
-        const data = await response.json();
-        return data.choices[0].message.content;
+        try {
+            const response = await fetch('https://api.x.ai/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiKey}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    model: 'grok-beta',
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: this.aiTemperature
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Grok API error: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data?.choices?.[0]?.message?.content) {
+                return data.choices[0].message.content;
+            } else {
+                throw new Error('Invalid response format from Grok');
+            }
+        } catch (error) {
+            throw new Error(`Grok: ${error.message}`);
+        }
     }
 
     async queryKimi(prompt, apiKey) {
-        const response = await fetch('https://api.moonshot.cn/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: 'moonshot-v1-8k',
-                messages: [{ role: 'user', content: prompt }],
-                temperature: this.aiTemperature
-            })
-        });
-        const data = await response.json();
-        return data.choices[0].message.content;
+        try {
+            const response = await fetch('https://api.moonshot.cn/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiKey}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    model: 'moonshot-v1-8k',
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: this.aiTemperature
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Kimi API error: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data?.choices?.[0]?.message?.content) {
+                return data.choices[0].message.content;
+            } else {
+                throw new Error('Invalid response format from Kimi');
+            }
+        } catch (error) {
+            throw new Error(`Kimi: ${error.message}`);
+        }
     }
 
     addChatMessage(text, type, aiName = null) {
