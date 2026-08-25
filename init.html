@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAUYAV - System Initialization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            background: #0a0e27;
+        }
+
+        /* ============================================
+           STAGE 1: START MENU
+        ============================================ */
+        .stage-1 {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            z-index: 1000;
+        }
+
+        .stage-1.hidden {
+            display: none;
+        }
+
+        .start-menu {
+            text-align: center;
+            animation: glitch 0.3s infinite;
+        }
+
+        .start-title {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .start-subtitle {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 50px;
+            font-style: italic;
+        }
+
+        .start-button {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #00ff00 0%, #00aa00 100%);
+            border: 3px solid #00ff00;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
+        }
+
+        .start-button:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        /* ============================================
+           STAGE 2: RED MATRIX WITH GLITCH
+        ============================================ */
+        .stage-2 {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            background: #0a0e27;
+            z-index: 999;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .stage-2.hidden {
+            display: none;
+        }
+
+        .matrix-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .matrix-char {
+            position: absolute;
+            color: #ff0000;
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px #ff0000;
+            font-weight: bold;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        .glitch-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 0, 0, 0.3) 0px,
+                rgba(255, 0, 0, 0.3) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            animation: glitch-scan 0.15s infinite;
+        }
+
+        @keyframes glitch-scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        .screen-break {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+        }
+
+        .crack {
+            position: absolute;
+            background: rgba(255, 0, 0, 0.5);
+            border: 2px solid #ff0000;
+        }
+
+        .screen-break.active {
+            animation: screenBreak 2s forwards;
+        }
+
+        @keyframes screenBreak {
+            0% { opacity: 0; }
+            20% { opacity: 0.3; }
+            100% { opacity: 0; }
+        }
+
+        /* ============================================
+           STAGE 3: ERROR SCREEN WITH EYE
+        ============================================ */
+        .stage-3 {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            background: #0a0e27;
+            z-index: 998;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .stage-3.hidden {
+            display: none;
+        }
+
+        .error-screen {
+            text-align: center;
+            animation: errorFlash 0.5s infinite;
+        }
+
+        @keyframes errorFlash {
+            0%, 100% { color: #ff0000; text-shadow: 0 0 10px #ff0000; }
+            50% { color: #ff3333; text-shadow: 0 0 20px #ff0000; }
+        }
+
+        .eye-container {
+            margin: 30px 0;
+            font-size: 5rem;
+            animation: eyeBlink 2s infinite;
+        }
+
+        @keyframes eyeBlink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0; }
+        }
+
+        .question-marks {
+            font-size: 6rem;
+            font-weight: bold;
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000;
+            margin: 20px 0;
+            letter-spacing: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .question-marks:hover {
+            transform: scale(1.1);
+            text-shadow: 0 0 40px #ff0000;
+        }
+
+        .error-text {
+            font-size: 2rem;
+            color: #ff0000;
+            margin-top: 30px;
+            text-shadow: 0 0 10px #ff0000;
+            letter-spacing: 2px;
+        }
+
+        /* ============================================
+           STAGE 4: GREEN MATRIX LOADING
+        ============================================ */
+        .stage-4 {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            background: #0a0e27;
+            z-index: 997;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .stage-4.hidden {
+            display: none;
+        }
+
+        .matrix-container-green {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .matrix-char-green {
+            position: absolute;
+            color: #00ff00;
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px #00ff00;
+            font-weight: bold;
+            animation: fall 3s linear infinite;
+        }
+
+        .loading-text {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .loading-text:hover {
+            text-shadow: 0 0 20px #00ff00;
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        .loading-bar-container {
+            position: absolute;
+            bottom: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 30px;
+            border: 2px solid #00ff00;
+            background: #0a0e27;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00 0%, #00aa00 100%);
+            width: 0%;
+            animation: loading 8s forwards;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* ============================================
+           STAGE 5: SPACE MODE
+        ============================================ */
+        .stage-5 {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            background: #0a0e27;
+            z-index: 996;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .stage-5.hidden {
+            display: none !important;
+        }
+
+        .space-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, #1a1a2e 0%, #0a0e27 100%);
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .stars {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .meteor {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #cc8844;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(204, 136, 68, 0.6);
+            animation: meteorFall 8s linear infinite;
+        }
+
+        @keyframes meteorFall {
+            0% {
+                transform: translateY(-100px) translateX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) translateX(200px);
+                opacity: 0;
+            }
+        }
+
+        .sun-burst {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .sun-line {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255, 200, 0, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .moon {
+            position: fixed;
+            bottom: 10%;
+            right: 5%;
+            width: 150px;
+            height: 150px;
+            background: #e8d5b7;
+            border-radius: 50%;
+            box-shadow: 
+                inset -20px -20px 40px rgba(0, 0, 0, 0.4),
+                0 0 40px rgba(232, 213, 183, 0.3);
+            z-index: 10;
+        }
+
+        .moon-crater {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+        }
+
+        .ide-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .launch-button {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #00ccff 0%, #0088ff 100%);
+            border: 3px solid #00ccff;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(0, 200, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 200;
+        }
+
+        .launch-button:hover {
+            transform: translateX(-50%) scale(1.1);
+            box-shadow: 0 0 50px rgba(0, 200, 255, 0.9);
+        }
+
+        .server-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            z-index: 200;
+            text-shadow: 0 0 10px #00ff00;
+            max-width: 300px;
+        }
+
+        .server-status-item {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .status-online {
+            color: #00ff00;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        .copy-button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .copy-button:hover {
+            background: #00aa00;
+        }
+
+        .transition-effect {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            background: #00ff00;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            animation: transitionFlash 1s forwards;
+        }
+
+        @keyframes transitionFlash {
+            0% { opacity: 1; }
+            100% { opacity: 0; pointer-events: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- STAGE 1: START MENU -->
+<div class="stage-1" id="stage1">
+    <div class="start-menu">
+        <div class="start-title">⚡ GAUYAV ⚡</div>
+        <div class="start-subtitle">System Initialization Required</div>
+        <button class="start-button" onclick="startInit()">▶ ЗАПУСТИТЬ</button>
+    </div>
+</div>
+
+<!-- STAGE 2: RED MATRIX WITH GLITCH -->
+<div class="stage-2" id="stage2">
+    <div class="matrix-container" id="matrixContainer">
+        <div class="glitch-effect"></div>
+        <div class="screen-break" id="screenBreak"></div>
+    </div>
+</div>
+
+<!-- STAGE 3: ERROR SCREEN -->
+<div class="stage-3" id="stage3">
+    <div class="error-screen">
+        <div class="eye-container">👁️</div>
+        <div class="question-marks" onclick="nextStage()">???</div>
+        <div class="error-text">ВАС ЗАМЕТИЛИ</div>
+    </div>
+</div>
+
+<!-- STAGE 4: GREEN MATRIX LOADING -->
+<div class="stage-4" id="stage4">
+    <div class="matrix-container-green" id="matrixContainerGreen">
+        <div class="loading-bar-container">
+            <div class="loading-bar"></div>
+        </div>
+        <div class="loading-text" onclick="activateSpace()">▶ ЗАПУСК</div>
+    </div>
+</div>
+
+<!-- STAGE 5: SPACE MODE -->
+<div class="stage-5" id="stage5">
+    <div class="space-background" id="spaceBackground"></div>
+    <div class="moon">
+        <div class="moon-crater" style="width: 40px; height: 40px; top: 30px; left: 20px;"></div>
+        <div class="moon-crater" style="width: 25px; height: 25px; top: 60px; left: 50px;"></div>
+        <div class="moon-crater" style="width: 35px; height: 35px; top: 80px; left: 30px;"></div>
+    </div>
+    <div class="ide-container">
+        <iframe id="ideFrame" style="width: 100%; height: 100%; border: none; background: transparent;"></iframe>
+    </div>
+    <button class="launch-button" onclick="launchIDE()">🚀 ЗАПУСТИТЬ IDE</button>
+    <div class="server-status" id="serverStatus">
+        <div style="text-align: center; margin-bottom: 15px; font-size: 1.1rem; font-weight: bold;">СЕРВЕР СТАТУС</div>
+        <div class="server-status-item">
+            <span>Статус:</span>
+            <span class="status-online">● ОНЛАЙН</span>
+        </div>
+        <div class="server-status-item">
+            <span>Адрес:</span>
+            <span id="serverUrl">localhost:5000</span>
+        </div>
+        <button class="copy-button" onclick="copyToClipboard()">📋 КОПИРОВАТЬ</button>
+    </div>
+</div>
+
+<audio id="clickSound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
+</audio>
+
+<script>
+const stages = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5'];
+let currentStage = 0;
+
+function hideAllStages() {
+    stages.forEach(stage => {
+        document.getElementById(stage).classList.add('hidden');
+    });
+}
+
+function showStage(n) {
+    hideAllStages();
+    document.getElementById(stages[n]).classList.remove('hidden');
+    currentStage = n;
+}
+
+function playSound() {
+    const audio = document.getElementById('clickSound');
+    audio.play().catch(e => console.log('Sound play prevented:', e));
+}
+
+function startInit() {
+    playSound();
+    showStage(1); // RED MATRIX
+    createRedMatrix();
+    setTimeout(() => showStage(2), 5000); // ERROR SCREEN after 5 sec
+}
+
+function createRedMatrix() {
+    const container = document.getElementById('matrixContainer');
+    container.innerHTML = '<div class="glitch-effect"></div>';
+    
+    for (let i = 0; i < 200; i++) {
+        const char = document.createElement('div');
+        char.className = 'matrix-char';
+        char.textContent = Math.random() > 0.5 ? '1' : '0';
+        char.style.left = Math.random() * 100 + '%';
+        char.style.top = Math.random() * 100 + '%';
+        char.style.animationDelay = Math.random() * 3 + 's';
+        container.appendChild(char);
+    }
+
+    // Screen break effect
+    setTimeout(() => {
+        const screenBreak = document.getElementById('screenBreak');
+        screenBreak.classList.add('active');
+        const cracks = Math.floor(Math.random() * 5) + 3;
+        for (let i = 0; i < cracks; i++) {
+            const crack = document.createElement('div');
+            crack.className = 'crack';
+            crack.style.left = Math.random() * 100 + '%';
+            crack.style.top = Math.random() * 100 + '%';
+            crack.style.width = Math.random() * 300 + 50 + 'px';
+            crack.style.height = Math.random() * 200 + 30 + 'px';
+            screenBreak.appendChild(crack);
+        }
+    }, 3000);
+}
+
+function nextStage() {
+    playSound();
+    showStage(3); // GREEN MATRIX
+    createGreenMatrix();
+    setTimeout(() => {
+        // Start loading bar automatically after short delay
+    }, 500);
+}
+
+function createGreenMatrix() {
+    const container = document.getElementById('matrixContainerGreen');
+    container.innerHTML = '<div class="loading-bar-container"><div class="loading-bar"></div></div><div class="loading-text" onclick="activateSpace()">▶ ЗАПУСК</div>';
+    
+    for (let i = 0; i < 200; i++) {
+        const char = document.createElement('div');
+        char.className = 'matrix-char-green';
+        char.textContent = Math.random() > 0.5 ? '1' : '0';
+        char.style.left = Math.random() * 100 + '%';
+        char.style.top = Math.random() * 100 + '%';
+        char.style.animationDelay = Math.random() * 3 + 's';
+        container.appendChild(char);
+    }
+}
+
+function activateSpace() {
+    playSound();
+    showStage(4); // SPACE MODE
+    createSpaceBackground();
+    
+    // Initialize IDE
+    setTimeout(() => {
+        document.getElementById('ideFrame').src = 'index.html';
+    }, 1000);
+}
+
+function createSpaceBackground() {
+    const space = document.getElementById('spaceBackground');
+    space.innerHTML = '';
+    
+    // Create stars
+    for (let i = 0; i < 300; i++) {
+        const star = document.createElement('div');
+        star.className = 'stars';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 3 + 's';
+        space.appendChild(star);
+    }
+    
+    // Create meteors
+    for (let i = 0; i < 10; i++) {
+        const meteor = document.createElement('div');
+        meteor.className = 'meteor';
+        meteor.style.left = Math.random() * 100 + '%';
+        meteor.style.top = Math.random() * 50 + '%';
+        meteor.style.animationDelay = Math.random() * 8 + 's';
+        space.appendChild(meteor);
+    }
+    
+    // Mouse interaction
+    document.addEventListener('mousemove', (e) => {
+        const meteors = document.querySelectorAll('.meteor');
+        meteors.forEach(meteor => {
+            const rect = meteor.getBoundingClientRect();
+            const distance = Math.hypot(e.clientX - rect.left, e.clientY - rect.top);
+            if (distance < 100) {
+                meteor.style.transform = `translateX(${(e.clientX - rect.left) * 0.2}px) translateY(${(e.clientY - rect.top) * 0.2}px)`;
+            }
+        });
+
+        // Create sun burst effect
+        if (Math.random() < 0.02) {
+            const sunBurst = document.createElement('div');
+            sunBurst.className = 'sun-burst';
+            sunBurst.style.left = e.clientX + 'px';
+            sunBurst.style.top = e.clientY + 'px';
+            
+            for (let i = 0; i < 5; i++) {
+                const line = document.createElement('div');
+                line.className = 'sun-line';
+                const size = 20 + i * 15;
+                line.style.width = size + 'px';
+                line.style.height = size + 'px';
+                line.style.left = -size / 2 + 'px';
+                line.style.top = -size / 2 + 'px';
+                sunBurst.appendChild(line);
+            }
+            
+            space.appendChild(sunBurst);
+            setTimeout(() => sunBurst.remove(), 1000);
+        }
+    });
+}
+
+function launchIDE() {
+    playSound();
+    document.body.innerHTML += '<div class="transition-effect"></div>';
+    setTimeout(() => {
+        window.location.href = 'http://localhost:5000';
+    }, 1000);
+}
+
+function copyToClipboard() {
+    const url = 'http://localhost:5000';
+    navigator.clipboard.writeText(url).then(() => {
+        alert('✓ Адрес скопирован: ' + url);
+    });
+}
+
+// Start with stage 1
+showStage(0);
+
+// Initialize server auto-start (optional - requires backend)
+async function initServer() {
+    try {
+        const response = await fetch('http://localhost:5000/api/health');
+        if (response.ok) {
+            console.log('✓ Server is running');
+        }
+    } catch (e) {
+        console.log('Server not running yet');
+    }
+}
+
+// Check server status every 2 seconds
+setInterval(initServer, 2000);
+</script>
+
+</body>
+</html>
