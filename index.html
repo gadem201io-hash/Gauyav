@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gauyav - AI-Powered Android IDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-code"></i>
+                    <span>Gauyav IDE</span>
+                </div>
+                <div class="project-info">
+                    <input type="text" id="projectName" placeholder="Project Name" class="project-input">
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-settings" id="settingsBtn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="btn-build hidden" id="buildBtn" title="Build APK">
+                    <i class="fas fa-hammer"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left Panel - File Explorer & Chat -->
+            <aside class="left-panel">
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="files">
+                        <i class="fas fa-folder"></i> Files
+                    </button>
+                    <button class="tab-btn" data-tab="chat">
+                        <i class="fas fa-comments"></i> Chat
+                    </button>
+                </div>
+
+                <!-- Files Tab -->
+                <div class="tab-content active" id="files-tab">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag & Drop files/folders</p>
+                        <p class="small">or click to browse</p>
+                        <input type="file" id="fileInput" multiple style="display: none;">
+                    </div>
+                    <div class="file-tree" id="fileTree"></div>
+                </div>
+
+                <!-- Chat Tab -->
+                <div class="tab-content" id="chat-tab">
+                    <div class="ai-selector">
+                        <div class="ai-models">
+                            <button class="ai-btn active" data-ai="gemini">
+                                <i class="fas fa-brain"></i> Gemini
+                            </button>
+                            <button class="ai-btn" data-ai="claude">
+                                <i class="fas fa-brain"></i> Claude
+                            </button>
+                            <button class="ai-btn" data-ai="openai">
+                                <i class="fas fa-openai"></i> OpenAI
+                            </button>
+                            <button class="ai-btn" data-ai="deepseek">
+                                <i class="fas fa-brain"></i> DeepSeek
+                            </button>
+                            <button class="ai-btn" data-ai="grok">
+                                <i class="fas fa-robot"></i> Grok
+                            </button>
+                            <button class="ai-btn" data-ai="kimi">
+                                <i class="fas fa-brain"></i> Kimi
+                            </button>
+                        </div>
+                        <div class="ai-options">
+                            <label>
+                                <input type="number" id="aiCount" min="1" max="6" value="1">
+                                <span>AI Bots</span>
+                            </label>
+                            <label>
+                                <input type="number" id="aiTemp" min="0" max="2" step="0.1" value="0.7">
+                                <span>Temperature</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages"></div>
+
+                    <div class="chat-input-wrapper">
+                        <textarea id="chatInput" placeholder="Ask AI about your code..."></textarea>
+                        <button id="sendBtn" class="btn-send">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Panel - Code Editor -->
+            <div class="center-panel">
+                <div class="editor-header">
+                    <div class="editor-tabs" id="editorTabs"></div>
+                    <div class="editor-actions">
+                        <button class="btn-icon" id="formatBtn" title="Format Code">
+                            <i class="fas fa-wand-magic-wand"></i>
+                        </button>
+                        <button class="btn-icon" id="languageBtn" title="Select Language">
+                            <i class="fas fa-language"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="editor-container">
+                    <textarea id="codeEditor" class="code-editor" placeholder="Select a file or start coding..."></textarea>
+                    <pre id="highlightCode" class="highlight-code"><code id="highlightedCode" class="language-javascript"></code></pre>
+                </div>
+            </div>
+
+            <!-- Right Panel - Terminal & Build Output -->
+            <aside class="right-panel">
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="terminal">
+                        <i class="fas fa-terminal"></i> Terminal
+                    </button>
+                    <button class="tab-btn" data-tab="build-log">
+                        <i class="fas fa-list"></i> Build Log
+                    </button>
+                </div>
+
+                <!-- Terminal -->
+                <div class="tab-content active" id="terminal-tab">
+                    <div class="terminal" id="terminal">
+                        <div class="terminal-line">$ Gauyav IDE Ready</div>
+                    </div>
+                    <div class="terminal-input-wrapper">
+                        <input type="text" id="terminalInput" class="terminal-input" placeholder="Enter command...">
+                    </div>
+                </div>
+
+                <!-- Build Log -->
+                <div class="tab-content" id="build-log-tab">
+                    <div class="build-log" id="buildLog">
+                        <div class="log-line">Ready for build...</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings & API Keys</h2>
+                <button class="btn-close" id="closeSettings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>GitHub Configuration</h3>
+                    <input type="text" id="githubToken" placeholder="GitHub Personal Access Token" class="setting-input">
+                    <input type="text" id="githubRepo" placeholder="Repository (owner/name)" class="setting-input">
+                    <input type="text" id="buildCommand" placeholder="Build Command (e.g., ./gradlew assembleRelease)" class="setting-input" value="./gradlew assembleRelease">
+                </div>
+
+                <div class="settings-section">
+                    <h3>AI API Keys</h3>
+                    <input type="password" id="geminiKey" placeholder="Google Gemini API Key" class="setting-input">
+                    <input type="password" id="claudeKey" placeholder="Anthropic Claude API Key" class="setting-input">
+                    <input type="password" id="openaiKey" placeholder="OpenAI API Key" class="setting-input">
+                    <input type="password" id="deepseekKey" placeholder="DeepSeek API Key" class="setting-input">
+                    <input type="password" id="grokKey" placeholder="Grok (X.AI) API Key" class="setting-input">
+                    <input type="password" id="kimiKey" placeholder="Kimi (Moonshot) API Key" class="setting-input">
+                </div>
+
+                <div class="settings-section">
+                    <h3>Editor Settings</h3>
+                    <label>
+                        <input type="checkbox" id="autoFormat" checked>
+                        Auto-format code on save
+                    </label>
+                    <label>
+                        <input type="checkbox" id="autoSave" checked>
+                        Auto-save files
+                    </label>
+                    <label>
+                        Theme:
+                        <select id="themeSelect">
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                            <option value="dracula">Dracula</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="savSettingsBtn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Selection Modal -->
+    <div class="modal" id="languageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Language</h2>
+                <button class="btn-close" id="closeLangModal">&times;</button>
+            </div>
+            <div class="modal-body languages-grid">
+                <button class="lang-btn" data-lang="javascript">JavaScript</button>
+                <button class="lang-btn" data-lang="java">Java</button>
+                <button class="lang-btn" data-lang="kotlin">Kotlin</button>
+                <button class="lang-btn" data-lang="python">Python</button>
+                <button class="lang-btn" data-lang="cpp">C++</button>
+                <button class="lang-btn" data-lang="csharp">C#</button>
+                <button class="lang-btn" data-lang="php">PHP</button>
+                <button class="lang-btn" data-lang="ruby">Ruby</button>
+                <button class="lang-btn" data-lang="go">Go</button>
+                <button class="lang-btn" data-lang="rust">Rust</button>
+                <button class="lang-btn" data-lang="swift">Swift</button>
+                <button class="lang-btn" data-lang="typescript">TypeScript</button>
+                <button class="lang-btn" data-lang="xml">XML</button>
+                <button class="lang-btn" data-lang="json">JSON</button>
+                <button class="lang-btn" data-lang="css">CSS</button>
+                <button class="lang-btn" data-lang="html">HTML</button>
+                <button class="lang-btn" data-lang="gradle">Gradle</button>
+                <button class="lang-btn" data-lang="bash">Bash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
